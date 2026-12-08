@@ -8,40 +8,36 @@ O exemplo escolhido é um aplicativo web que recebe um áudio, gera uma transcri
 
 ## Escopo mínimo testável
 
-A primeira versão deve permitir:
+O primeiro marco valida o fluxo principal sem banco de dados e sem recursos extras de interface. Ele deve permitir:
 
-1. Abrir uma página com um formulário para selecionar um arquivo de áudio.
-2. Enviar o arquivo ao servidor.
+1. Abrir uma página feita com HTML puro, contendo um formulário para selecionar um arquivo de áudio.
+2. Enviar o arquivo para o servidor Flask.
 3. Transcrever o áudio em português usando o Whisper executado localmente.
-4. Salvar o arquivo e a transcrição na mesma linha do PostgreSQL.
-5. Exibir a transcrição na página.
+4. Exibir a transcrição como resposta.
 
-O escopo pode ser considerado funcional quando um áudio válido é enviado, transcrito, armazenado e apresentado ao usuário. Também se deve verificar que um envio sem arquivo não é tratado como uma transcrição bem-sucedida.
+Neste marco, não há banco de dados, armazenamento permanente, JavaScript, CSS ou framework de Frontend. O escopo pode ser considerado funcional quando um áudio válido é enviado, transcrito e apresentado ao usuário.
 
 ## Tecnologias e responsabilidades
 
 ### Frontend
 
-- **HTML** define a página e o formulário de envio.
-- **Jinja**, integrado ao Flask, insere a transcrição retornada pelo servidor na página.
+- **HTML puro** define a página e o formulário de envio na etapa inicial.
 
-O Frontend coleta o arquivo e apresenta o resultado. A transcrição e o acesso ao banco ficam no Backend.
+O Frontend coleta o arquivo e apresenta a resposta. A transcrição fica no Backend.
 
 ### Backend
 
 - **Python** implementa o fluxo do aplicativo.
 - **Flask** recebe o envio do formulário e devolve a página com o resultado.
 - **OpenAI Whisper** transcreve o arquivo localmente, com o idioma configurado como português.
-- **Psycopg 3** conecta o aplicativo ao PostgreSQL e grava os dados.
 
 ### Banco de dados
 
-- **PostgreSQL** armazena os dados da aplicação.
-- A tabela `transcriptions` guarda o nome do arquivo, o áudio em `BYTEA`, a transcrição em `TEXT` e os dados de identificação e data de criação.
+O banco de dados fica fora do escopo mínimo. Depois de validar o fluxo inicial, a persistência pode ser adicionada com **PostgreSQL** e **Psycopg 3**. Nessa etapa, a tabela `transcriptions` pode guardar o nome do arquivo, o áudio em `BYTEA` e a transcrição em `TEXT`.
 
 ## Construção por etapas
 
-O desenvolvimento começa com o menor fluxo completo: formulário, rota, transcrição e gravação. Depois de validar essa base, novas funcionalidades podem ser implementadas em incrementos pequenos, mantendo cada etapa verificável.
+O desenvolvimento começa com o menor fluxo completo: formulário HTML, rota Flask, transcrição e resposta. Depois de validar essa base, a persistência no PostgreSQL pode ser a próxima etapa. Em seguida, novas funcionalidades podem ser implementadas em incrementos pequenos, mantendo cada etapa verificável.
 
 Possíveis evoluções incluem listar transcrições anteriores, consultar uma transcrição, permitir excluir registros, melhorar as mensagens de erro, validar os formatos e tamanhos dos arquivos e separar configurações de ambiente do código.
 
