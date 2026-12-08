@@ -7,22 +7,27 @@ import whisper
 app = Flask(__name__)
 model = whisper.load_model("small")
 
+
 @app.get('/')
-def index():
+def pagina_inicial():
     return render_template('index.html')
 
+
 @app.post('/transcribe')
-def transcribe():
-    audio = request.files['audioFile']
-    suffix = os.path.splitext(audio.filename)[1] or '.audio'
-    with tempfile.NamedTemporaryFile(delete=False, suffix=suffix) as temp:
-        audio.save(temp.name)
-        temp_path = temp.name
+def transcrever():
+    arquivo_audio = request.files['audioFile']
+    extensao = os.path.splitext(arquivo_audio.filename)[1] or '.audio'
+
+    with tempfile.NamedTemporaryFile(delete=False, suffix=extensao) as arquivo_temp:
+        arquivo_audio.save(arquivo_temp.name)
+        caminho_temp = arquivo_temp.name
+
     try:
-        result = model.transcribe(temp_path, language='pt')
-        return render_template('index.html', transc=result['text'])
+        resultado = model.transcribe(caminho_temp, language='pt')
+        return render_template('index.html', transc=resultado['text'])
     finally:
-        os.remove(temp_path)
+        os.remove(caminho_temp)
+
 
 if __name__ == '__main__':
     app.run(debug=True)
