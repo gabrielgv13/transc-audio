@@ -1,0 +1,11 @@
+<title>Transcrição de áudio</title>
+
+<h1>Transcrição de áudio</h1>
+<form action="/transcribe" method="post" enctype="multipart/form-data">
+    <input type="file" id="audioFile" name="audioFile" accept="audio/*">
+    <button type="submit">Transcrever</button>
+</form>
+
+{% if transc %}
+    <p>{{ transc }}</p>
+{% endif %}
